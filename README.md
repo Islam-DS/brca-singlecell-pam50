@@ -118,3 +118,14 @@ Rather than stopping at accuracy, the project opens the model and asks:
 Example (Basal subtype, top genes include):
 **S100A6, S100A1, MT‑ND4L, LDHB, H3‑3B**, etc.
 These genes can be cross‑checked against the literature to see how they relate to known basal‑like, luminal, or HER2‑driven programs.
+## Data availability
+This project uses a publicly available single-cell dataset.
+
+The data were obtained from:
+(https://datasets.cellxgene.cziscience.com/08d70005-2171-4c07-b1d0-2c3c17d86187.h5ad)
+
+Due to size constraints, the `.h5ad` file (≈2.33 GB) is not stored in this GitHub repository.  
+To run the analysis, download the dataset from the link above and place it at:
+
+`data/raw/data_singlecell/brca_epithelial_atlas.h5ad`.
+
