@@ -1,0 +1,9 @@
+version,subtype,n,technical,pam50,technical_genes
+v2 (this pipeline),Basal,16,2,0,
+v1 (initial notebook),Basal,20,3,0,"MT-ND4L, IGKC, RPL30"
+v2 (this pipeline),Her2,20,3,1,
+v1 (initial notebook),Her2,20,4,2,"IGKC, IGKV3-20, IGKV4-1, IGHV3-23"
+v2 (this pipeline),LumA,20,1,0,
+v1 (initial notebook),LumA,20,5,0,"RPL36A, MT-ND5, RPL26, RPS4X, RPL31"
+v2 (this pipeline),LumB,18,1,0,
+v1 (initial notebook),LumB,20,3,1,"RPL21, RPS26, MALAT1"

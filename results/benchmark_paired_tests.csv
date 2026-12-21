@@ -1,0 +1,10 @@
+model,vs,ref_only_correct,model_only_correct,mcnemar_p
+HVG-2000 + gradient boosting,HVG-2000 + logistic,10,5,0.30175781249999994
+HVG-2000 without PAM50 genes + logistic,HVG-2000 + logistic,2,0,0.5
+PAM50 genes + logistic,HVG-2000 + logistic,8,17,0.10775214433670044
+PAM50 ranks + logistic,HVG-2000 + logistic,8,16,0.15158963203430176
+Programme scores + logistic,HVG-2000 + logistic,11,11,1.0
+Programme scores + gradient boosting,HVG-2000 + logistic,14,9,0.4048728942871094
+Pseudobulk HVG + logistic,HVG-2000 + logistic,2,7,0.1796875
+Pseudobulk PAM50 + logistic,HVG-2000 + logistic,6,19,0.01463329792022705
+Pseudobulk PAM50 + Spearman centroid,HVG-2000 + logistic,10,14,0.5412561893463135

@@ -1,0 +1,7 @@
+{
+  "median_concordant_fraction":0.7,
+  "tumours_with_>=20pct_discordant":66.0,
+  "n_tumours":111.0,
+  "entropy_vs_grade_kruskal_p":0.763188554,
+  "cell_ece":0.2628525186
+}

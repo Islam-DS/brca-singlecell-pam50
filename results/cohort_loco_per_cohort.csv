@@ -1,0 +1,41 @@
+model,cohort,n_tumours,n_subtypes,accuracy
+HVG-2000 + logistic,bassez_2021,25,4,0.84
+HVG-2000 + logistic,gao_2021,4,2,1.0
+HVG-2000 + logistic,liu_2023,2,1,0.5
+HVG-2000 + logistic,pal_2021,29,4,0.8620689655172413
+HVG-2000 + logistic,qian_2020,10,4,0.9
+HVG-2000 + logistic,tietscher_2023,10,3,0.8
+HVG-2000 + logistic,wang_2024,10,4,0.3
+HVG-2000 + logistic,wu_natgen_2021,21,4,0.7619047619047619
+HVG-2000 without PAM50 genes + logistic,bassez_2021,25,4,0.84
+HVG-2000 without PAM50 genes + logistic,gao_2021,4,2,1.0
+HVG-2000 without PAM50 genes + logistic,liu_2023,2,1,0.5
+HVG-2000 without PAM50 genes + logistic,pal_2021,29,4,0.8620689655172413
+HVG-2000 without PAM50 genes + logistic,qian_2020,10,4,0.9
+HVG-2000 without PAM50 genes + logistic,tietscher_2023,10,3,0.6
+HVG-2000 without PAM50 genes + logistic,wang_2024,10,4,0.3
+HVG-2000 without PAM50 genes + logistic,wu_natgen_2021,21,4,0.7142857142857143
+PAM50 genes + logistic,bassez_2021,25,4,0.84
+PAM50 genes + logistic,gao_2021,4,2,1.0
+PAM50 genes + logistic,liu_2023,2,1,0.0
+PAM50 genes + logistic,pal_2021,29,4,0.6896551724137931
+PAM50 genes + logistic,qian_2020,10,4,0.9
+PAM50 genes + logistic,tietscher_2023,10,3,0.9
+PAM50 genes + logistic,wang_2024,10,4,0.7
+PAM50 genes + logistic,wu_natgen_2021,21,4,0.9047619047619048
+PAM50 ranks + logistic,bassez_2021,25,4,0.8
+PAM50 ranks + logistic,gao_2021,4,2,1.0
+PAM50 ranks + logistic,liu_2023,2,1,0.0
+PAM50 ranks + logistic,pal_2021,29,4,0.6896551724137931
+PAM50 ranks + logistic,qian_2020,10,4,0.9
+PAM50 ranks + logistic,tietscher_2023,10,3,0.9
+PAM50 ranks + logistic,wang_2024,10,4,0.7
+PAM50 ranks + logistic,wu_natgen_2021,21,4,0.9047619047619048
+Programme scores + logistic,bassez_2021,25,4,0.72
+Programme scores + logistic,gao_2021,4,2,0.75
+Programme scores + logistic,liu_2023,2,1,0.0
+Programme scores + logistic,pal_2021,29,4,0.6206896551724138
+Programme scores + logistic,qian_2020,10,4,1.0
+Programme scores + logistic,tietscher_2023,10,3,0.7
+Programme scores + logistic,wang_2024,10,4,0.7
+Programme scores + logistic,wu_natgen_2021,21,4,0.8095238095238095

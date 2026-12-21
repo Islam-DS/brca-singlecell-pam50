@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scpam50"
+version = "2.0.0"
+description = "Patient-aware evaluation of PAM50 subtype prediction from single-cell breast cancer transcriptomes"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Mahbubul Islam" }]
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.13",
+    "pandas>=2.2",
+    "scikit-learn>=1.10",
+    "statsmodels>=0.14",
+    "h5py>=3.10",
+    "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+filterwarnings = ["ignore::FutureWarning"]

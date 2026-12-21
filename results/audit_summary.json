@@ -1,0 +1,52 @@
+{
+  "fingerprint": {
+    "donor_id_accuracy": 0.9536728948041976,
+    "n_donors": 111,
+    "chance": 0.009009009009009009,
+    "majority": 0.010238034297414897
+  },
+  "split_design": [
+    {
+      "scheme": "cell",
+      "level": "cell",
+      "balanced_accuracy": 0.9219958669165509,
+      "ci_low": 0.9117652885648413,
+      "ci_high": 0.9315209730975665
+    },
+    {
+      "scheme": "cell",
+      "level": "patient",
+      "balanced_accuracy": 1.0,
+      "ci_low": 1.0,
+      "ci_high": 1.0
+    },
+    {
+      "scheme": "donor",
+      "level": "cell",
+      "balanced_accuracy": 0.6473471590210091,
+      "ci_low": 0.590326830330578,
+      "ci_high": 0.7047636765957072
+    },
+    {
+      "scheme": "donor",
+      "level": "patient",
+      "balanced_accuracy": 0.7370515513897867,
+      "ci_low": 0.6451937992709397,
+      "ci_high": 0.825555357496534
+    }
+  ],
+  "permutation": {
+    "cell": {
+      "mean": 0.8173819473161095,
+      "std": 0.010684487908321431,
+      "min": 0.7936889909869175,
+      "max": 0.8363080618818117
+    },
+    "donor": {
+      "mean": 0.24878825810084798,
+      "std": 0.04598603758601504,
+      "min": 0.16376423285481584,
+      "max": 0.31265614854752044
+    }
+  }
+}

@@ -1,131 +1,172 @@
-# Single‑Cell Breast Cancer Atlas – PAM50 Subtype Classifier
-Predicting clinically important breast cancer subtypes from single‑cell gene expression using a public epithelial atlas and interpretable machine learning.
-## 1. Project in simple words
+# Subtype or patient? Auditing PAM50 prediction from single breast cancer cells
 
-Breast cancer is not just “one disease”.  
-Doctors know that breast tumors behave very differently depending on which **molecular subtype** they belong to, such as:
+A classifier reads the gene expression of one tumour cell and names the breast cancer subtype with 92% balanced
+accuracy. This repository asks whether that number can be trusted, shows that patient recognition can produce most of
+it, and measures what is left when the evaluation is done by patient.
 
-- **Luminal A** – hormone‑driven, usually less aggressive  
-- **Luminal B** – hormone‑driven but more aggressive  
-- **HER2‑enriched** – driven by the HER2 receptor  
-- **Basal‑like / Triple‑Negative** – lacks ER, PR and HER2, often most aggressive.
+**Data:** 39,070 malignant epithelial cells, 111 tumours, 110 patients, 8 published studies.
+**Code:** Python and scikit-learn, with tests and one command per experiment.
 
-These subtypes are usually determined from **bulk** tumor samples using a 50‑gene panel called **PAM50**. 
-In this project, the goal is:
-To show that these same subtypes can be recognized at the **single‑cell** level using a large breast cancer epithelial cell atlas, and to build a simple, interpretable model that predicts the PAM50 subtype of each tumor cell from its gene expression.
-This combines:
-- real **cancer biology** (breast cancer subtypes, ER/PR/HER2 biology)  
-- modern **single‑cell data** (hundreds of thousands of cells)  
-- and **machine learning** (multiclass Logistic Regression with feature interpretation).
-## 2. Biological background 
-### 2.1 Epithelial cells and breast cancer
+PAM50 subtypes (Basal, Her2-enriched, Luminal A, Luminal B) group breast tumours by the expression of 50 genes. They
+differ in prognosis and treatment, and they are defined on whole tumours, not on single cells.
 
-- Many organs, including the breast, are lined by **epithelial cells**.  
-- The milk ducts and glands in the breast are made of these cells; **over 90% of breast cancers start from breast epithelial cells**.
-- When the DNA of these cells is damaged and growth becomes uncontrolled, tumors form.
-### 2.2 What is a “cell atlas”?
-- A **cell atlas** is like a Google Map for cells: a large digital database where each dot is a single cell, and we know:
-  - which genes are active,
-  - which proteins are present,
-  - and whether the cell is healthy or malignant.
-- A **breast cancer epithelial cell atlas** collects tens or hundreds of thousands of breast tumor epithelial cells from many patients, and stores their gene expression profiles and annotations (e.g. subtype labels).
-### 2.3 Why PAM50 subtypes matter
-Clinically, breast cancers are grouped using markers:
+![Study design](figures/fig0_study_design.png)
 
-- **ER (Estrogen Receptor)**
-- **PR (Progesterone Receptor)**
-- **HER2** (a growth factor receptor)
-- **Ki‑67** (a marker of how fast cells are dividing)
+## Main findings
 
-From these, and from gene expression patterns, molecular subtypes are defined:
-- **Luminal A** – ER/PR positive, low Ki‑67, generally best prognosis  
-- **Luminal B** – ER/PR positive but higher Ki‑67 and/or HER2 positive, more aggressive  
-- **HER2‑enriched** – HER2 high, ER/PR negative  
-- **Basal‑like / Triple‑Negative** – ER‑, PR‑, HER2‑; often requires chemotherapy and has limited targeted options
-Treatment choices and prognosis strongly depend on these subtypes.  
-PAM50 is a 50‑gene signature used to classify tumors into these groups in the clinic.
-## 3. What this project does (step‑by‑step)
-### 3.1 Load and explore the atlas
+| Question | Answer |
+|---|---|
+| Does a random split of cells give a valid score? | **No.** With subtype labels shuffled between tumours, so that they carry no biology, the model still reaches 0.82. Splitting by patient brings the shuffled score to chance (0.25). |
+| Why does it fail? | The same features identify which of 111 tumours a cell came from with 95% accuracy, so the model can recognise the tumour instead of the subtype. |
+| What works on new patients? | 0.77 per tumour with 2,000 variable genes, 0.86 with PAM50 genes averaged per tumour (means over ten patient partitions). |
+| What works on a new study? | 0.73 to 0.82, close to the new-patient scores, but individual studies can fail badly. |
+| Is the signal only in the 50 PAM50 genes? | **No.** Removing them leaves the mean score of the 2,000-gene model unchanged (0.77). |
+| Does single-cell resolution improve the tumour call? | **Not here.** Averaging each tumour first is as good or better. |
 
-- Load a published **breast tumor epithelial single‑cell atlas** (`.h5ad`) with ~242,000 malignant cells and ~37,000 genes.
-- Inspect cell‑level metadata:
-  - `cell_type` (here: all are malignant epithelial cells)
-  - `disease` (e.g. ER‑positive, triple‑negative, HER2‑positive, etc.)
-  - `donor_id` (many different patients)
-  - `Pam50` (intrinsic subtype label per cell)
-  - `Malignancy_Score` and various pathway/EMT scores 
-- Visualize precomputed **UMAP** embeddings:
-  - Confirm that all cells are malignant epithelial cells.
-  - See that PAM50 subtypes (Basal, Luminal A/B, Her2) occupy distinct regions in the 2D map.
-### 3.2 Basic QC and downsampling
+Scores are balanced accuracies (chance is 0.25) unless stated otherwise.
 
-- Compute simple QC metrics per cell:
-  - `n_genes_by_counts` – how many genes are expressed  
-  - `total_expression` – total expression per cell
-- Plot histograms to confirm that distributions look reasonable; no extreme artifacts.
-- Randomly **downsample** to a smaller “mini‑atlas”:
-  - From ~242k cells to 5,000 malignant cells
-  - Preserve the overall UMAP structure while making the dataset lighter for experiments.
+## Where the question came from
 
-### 3.3 Clean PAM50 labels
+The [first version](notebooks/00_initial_exploration.ipynb) of this project trained logistic regression on a random 80/20
+split of cells and reported 0.96 accuracy. Two observations made that number suspicious:
 
-- Inspect all values in the `Pam50` column: LumB, LumA, Basal, Her2, Normal, NaN.
-- Keep only **four tumor subtypes**:
-  - Basal, LumA, LumB, Her2  
-  - Drop `Normal` and missing (NaN) labels.
-- Result: 4,156 cells with clean labels for a **4‑class classification problem**.
+1. The PAM50 label is **constant within every tumour** (136 of 136 in the source atlas). It is a tumour-level label copied
+   to each cell, so the effective sample size is the number of tumours, not the number of cells.
+2. A random split puts cells of the same tumour in both training and test data.
 
-### 3.4 Build the ML dataset
+The model could therefore score well by recognising tumours. The experiments below test that explanation.
 
-- **Features (X):** gene expression matrix `subset_pam.X` (4,156 cells × 37,389 genes).  
-- **Labels (y):** `Pam50` subtype (Basal, Her2, LumA, LumB).  
-- Split into train/test sets:
-  - 80% training (3,324 cells)
-  - 20% testing (832 cells)
-  - Stratified by subtype to keep class balance.
+## Experiment 1: subtype or patient?
 
-### 3.5 Train a baseline PAM50 classifier
+![Shortcut audit](figures/fig1_shortcut_audit.png)
 
-- Model: **multinomial Logistic Regression** (scikit‑learn) with `saga` solver, suitable for:
-  - multi‑class problems
-  - large, sparse gene expression matrices
-- Train on `(X_train, y_train)` and evaluate on `(X_test, y_test)`.
+The same model (2,000 variable genes, logistic regression) is scored under two designs.
 
-**Performance on the held‑out test set (832 cells):**
+| | Random cell split | Patient split |
+|---|---|---|
+| Per cell | 0.92 (0.91–0.93) | 0.65 (0.59–0.70) |
+| Per tumour | 1.00 | 0.74 (0.65–0.83) |
+| Per cell, labels shuffled between tumours (mean of 20) | **0.82** | **0.25** |
 
-- Overall accuracy ≈ **0.96**
-- F1‑score per class:
-  - Basal: 0.96  
-  - Her2:  0.95  
-  - LumA:  0.94  
-  - LumB:  0.97  
+Brackets are 95% bootstrap intervals over patients. The shuffled-label row is the decisive one: any score above chance
+there comes from recognising tumours.
 
-A confusion matrix shows that:
-- Most Basal, Her2 and LumB cells are predicted correctly.
-- Some LumA cells are misclassified as LumB (and vice versa), which is biologically reasonable because Luminal A and Luminal B are closely related intrinsic subtypes.
-### 3.6 Interpret the model: subtype‑specific genes
+## Experiment 2: what transfers to new patients?
 
-Rather than stopping at accuracy, the project opens the model and asks:  
-**“Which genes make a cell look Basal, Her2, LumA, or LumB to the classifier?”**
+![Partition sensitivity](figures/fig2b_split_stability.png)
 
-- Use `clf.coef_` (one coefficient vector per subtype) to find genes with the largest positive weights for each class.
-- Map Ensembl IDs to **gene symbols** (e.g. `ENSG00000197956` → `S100A6`).
-- For each subtype, save a table of the top 20 genes with:
-  - Ensembl ID
-  - Gene symbol
-  - Model coefficient
+A single 5-fold partition proved unreliable with 110 patients: the same model scored between 0.73 and 0.81 depending only
+on how patients were assigned to folds. The fast models were therefore compared on ten partitions.
 
-Example (Basal subtype, top genes include):
-**S100A6, S100A1, MT‑ND4L, LDHB, H3‑3B**, etc.
-These genes can be cross‑checked against the literature to see how they relate to known basal‑like, luminal, or HER2‑driven programs.
-## Data availability
-This project uses a publicly available single-cell dataset.
+| Model | Mean | Range |
+|---|---|---|
+| Pseudobulk PAM50 + logistic | 0.86 | 0.84–0.88 |
+| PAM50 within-cell ranks + logistic | 0.85 | 0.80–0.88 |
+| PAM50 genes + logistic | 0.83 | 0.80–0.85 |
+| Pseudobulk 2,000 genes + logistic | 0.80 | 0.78–0.82 |
+| Pseudobulk PAM50 + Spearman centroid | 0.80 | 0.78–0.82 |
+| 64 programme scores + logistic | 0.78 | 0.72–0.84 |
+| 2,000 genes + logistic | 0.77 | 0.73–0.81 |
+| 2,000 genes without PAM50 + logistic | 0.77 | 0.71–0.81 |
 
-The data were obtained from:
-(https://datasets.cellxgene.cziscience.com/08d70005-2171-4c07-b1d0-2c3c17d86187.h5ad)
+*Pseudobulk* means that a tumour's cells are averaged into one profile before classification.
 
-Due to size constraints, the `.h5ad` file (≈2.33 GB) is not stored in this GitHub repository.  
-To run the analysis, download the dataset from the link above and place it at:
+**The PAM50 rows need care.** The atlas authors assigned the labels by applying a PAM50 classifier to the pseudobulk
+expression of these same tumours. Models given the PAM50 genes partly re-derive the rule that made the label, so their lead
+is expected. The last row is the control: with those genes excluded, subtype is still predictable from the rest of the
+transcriptome.
 
-`data/raw/data_singlecell/brca_epithelial_atlas.h5ad`.
+Untuned gradient boosting did not help (0.69, against 0.74 for logistic regression on the same single partition).
+Single-partition results with confidence intervals are in [Figure 2](figures/fig2_benchmark.png) and
+[`results/benchmark_donor_cv.csv`](results/benchmark_donor_cv.csv).
 
+## Experiment 3: does it survive a new study?
+
+![Cross-cohort](figures/fig3_cross_cohort.png)
+
+Each study is held out in turn. Pooled scores are up to 0.05 lower than for new patients from known studies. The average
+hides uneven behaviour: on Wang 2024 the 2,000-gene model is right for 3 of 10 tumours and the PAM50 model for 7 of 10.
+Within-cell ranks were expected to transfer better because they ignore scale differences between platforms. They did not
+(0.81, against 0.82 for plain PAM50 expression).
+
+## Experiment 4: are "discordant" cells real?
+
+![Heterogeneity](figures/fig4_intratumour_heterogeneity.png)
+
+In the median tumour, 70% of cells are called with the tumour's own subtype. The rest could be genuine mixing or
+classifier error, and the evidence is split:
+
+* **For biology:** in LumB tumours, cells called LumA have lower proliferation scores than cells called LumB (29 tumours,
+  q = 3 × 10⁻⁶), as the subtype definitions predict.
+* **Against:** in LumA tumours, cells called LumB are not more proliferative (24 tumours, q = 0.9).
+* **Against:** the cell-level probabilities are strongly overconfident (calibration error 0.26).
+
+Mixing showed no association with histological grade (p = 0.76). Cell-level calls from this model should not be read as a
+map of subclones.
+
+## Experiment 5: are the explanations credible?
+
+![Interpretation](figures/fig5_interpretation.png)
+
+Only genes ranked in a subtype's top 50 in at least four of five patient folds are kept.
+
+* **Her2** recovers the expected biology: *ERBB2* and its 17q12 neighbours *MIEN1*, *ORMDL3* and *PPP1R1B*.
+* **PAM50 genes are not enriched** among the stable markers of any subtype. They were expected to be. The result agrees
+  with the control in Experiment 2: this model relies mostly on other genes.
+* **The top Basal gene is *IGKC***, an immunoglobulin gene that tumour cells are not expected to express. Ambient RNA from
+  plasma cells is a plausible source, not tested here. Technical gene families make up 7 of 74 top markers, against 15 of
+  80 in the first version.
+
+## Limitations
+
+* The labels are transcriptomic calls from the same data, not clinical assays. The scores measure agreement with those calls
+  and say nothing about diagnostic use.
+* The cohort has 110 patients, only 16 Her2 tumours, and studies as small as two tumours. Per-study numbers are descriptive.
+* The confidence intervals resample patients but do not include refitting. The ten partitions reuse the same patients, so
+  their range is not a confidence interval.
+* The programme scores in Experiment 4 come from the same expression data as the calls, so they are not independent
+  validation.
+* No external bulk or protein-level cohort has been tested. That is the natural next step.
+
+## Reproduce
+
+Python 3.11 or newer. The exact package versions used are in `requirements-lock.txt`.
+
+```bash
+pip install -e ".[dev]"
+pytest
+
+# atlas file (about 2.3 GB)
+curl -L -o atlas.h5ad https://datasets.cellxgene.cziscience.com/08d70005-2171-4c07-b1d0-2c3c17d86187.h5ad
+python -m scpam50 prepare --h5ad atlas.h5ad
+
+python -m scpam50 design         # study design figure
+python -m scpam50 audit          # Experiment 1
+python -m scpam50 benchmark      # Experiment 2, single partition
+python -m scpam50 stability      # Experiment 2, ten partitions
+python -m scpam50 cohort         # Experiment 3
+python -m scpam50 heterogeneity  # Experiment 4
+python -m scpam50 interpret      # Experiment 5
+```
+
+If other jobs share the machine, set `OMP_NUM_THREADS` to the number of free cores. Oversubscribed threads slow the fits
+considerably.
+
+```
+src/scpam50/     package: data, features, models, evaluation, one module per experiment
+tests/           checks on splits, aggregation, features and statistics
+docs/METHODS.md  definitions, designs, statistics
+results/         tables behind the figures (v1/ holds the first version's gene lists)
+figures/         all figures (v1/ holds the first version's plots)
+notebooks/       the initial exploration
+```
+
+## Data and references
+
+* Atlas: Chen et al., *A highly resolved integrated transcriptomic atlas of human breast cancers*,
+  [preprint](https://doi.org/10.1101/2025.03.13.643025) and
+  [journal version](https://doi.org/10.1093/nargab/lqaf217). Distributed by CZ CELLxGENE.
+* PAM50: Parker et al., *Supervised risk predictor of breast cancer based on intrinsic subtypes*, Journal of Clinical
+  Oncology, 2009.
+
+Released under the terms in [LICENSE](LICENSE).

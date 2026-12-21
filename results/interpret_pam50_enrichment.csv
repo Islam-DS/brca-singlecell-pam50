@@ -1,0 +1,5 @@
+subtype,stable_markers,pam50_in_markers,pam50_in_universe,universe,expected,hypergeom_p,erbb2_amplicon_in_markers
+Basal,16,0,26,2598,0.1601231716705158,1.0,0
+Her2,27,1,26,2598,0.2702078521939954,0.23886472270906317,4
+LumA,27,0,26,2598,0.2702078521939954,1.0,0
+LumB,18,0,26,2598,0.18013856812933027,1.0,0
